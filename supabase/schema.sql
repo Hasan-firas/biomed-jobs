@@ -1,0 +1,201 @@
+-- وظائف الهندسة الطبية — نفّذ هذا الملف كاملاً في Supabase > SQL Editor
+
+-- ========== الجداول ==========
+create table public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  role text not null default 'applicant' check (role in ('applicant','company','admin')),
+  email text,
+  full_name text,
+  phone text,
+  country text,
+  degree text,            -- دبلوم / بكالوريوس / ماجستير / دكتوراه
+  experience_years int not null default 0,
+  specialty text,         -- أجهزة تصوير، مختبرات، صيانة، مبيعات...
+  created_at timestamptz not null default now()
+);
+
+create table public.companies (
+  id uuid primary key references public.profiles on delete cascade,
+  name text not null,
+  country text,
+  city text,
+  website text,
+  contact_email text,
+  receive_mode text not null default 'site' check (receive_mode in ('site','email','both')),
+  verified boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table public.jobs (
+  id bigserial primary key,
+  company_id uuid not null references public.companies on delete cascade,
+  title text not null,
+  country text not null,
+  city text,
+  specialty text,
+  degree text,
+  min_experience int not null default 0,
+  job_type text,          -- دوام كامل / جزئي / عقد
+  description text not null,
+  is_open boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table public.applications (
+  id bigserial primary key,
+  job_id bigint not null references public.jobs on delete cascade,
+  applicant_id uuid not null references public.profiles on delete cascade,
+  cv_path text not null,
+  cover_letter text,
+  status text not null default 'new' check (status in ('new','shortlisted','interview','rejected','hired')),
+  created_at timestamptz not null default now(),
+  unique (job_id, applicant_id)
+);
+
+create table public.notifications (
+  id bigserial primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  title text not null,
+  body text,
+  link text,
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- ========== دوال مساعدة ==========
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
+$$;
+
+create or replace function public.is_verified_company() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from companies where id = auth.uid() and verified);
+$$;
+
+-- عند التسجيل: إنشاء ملف المستخدم (لا يمكن لأحد أن يسجّل كأدمن)
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare r text := case when new.raw_user_meta_data->>'role' = 'company' then 'company' else 'applicant' end;
+begin
+  insert into profiles (id, role, email, full_name, country, phone)
+  values (new.id, r, new.email, new.raw_user_meta_data->>'full_name',
+          new.raw_user_meta_data->>'country', new.raw_user_meta_data->>'phone');
+  if r = 'company' then
+    insert into companies (id, name, country, contact_email)
+    values (new.id, coalesce(new.raw_user_meta_data->>'company_name', 'شركة'),
+            new.raw_user_meta_data->>'country', new.email);
+  end if;
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- عند تغيير حالة الطلب: إشعار للمتقدم
+create or replace function public.notify_status_change() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare jt text; cn text;
+begin
+  if new.status is distinct from old.status and new.status in ('interview','shortlisted','hired','rejected') then
+    select j.title, c.name into jt, cn from jobs j join companies c on c.id = j.company_id where j.id = new.job_id;
+    insert into notifications (user_id, title, body, link) values (
+      new.applicant_id,
+      case new.status
+        when 'interview' then '🎉 تمت الموافقة على مقابلتك'
+        when 'shortlisted' then 'تم ترشيحك مبدئياً'
+        when 'hired' then '🎉 تم قبولك في الوظيفة'
+        else 'تحديث على طلبك' end,
+      cn || ' — ' || jt,
+      '/me');
+  end if;
+  return new;
+end $$;
+create trigger on_application_status after update on public.applications
+  for each row execute function public.notify_status_change();
+
+-- توثيق الشركات (للأدمن فقط)
+create or replace function public.admin_set_verified(cid uuid, v boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'not allowed'; end if;
+  update companies set verified = v where id = cid;
+end $$;
+
+-- ========== الصلاحيات (RLS) ==========
+alter table profiles enable row level security;
+alter table companies enable row level security;
+alter table jobs enable row level security;
+alter table applications enable row level security;
+alter table notifications enable row level security;
+
+-- تقييد الأعمدة القابلة للتعديل (لا يمكن تغيير role أو verified)
+revoke update on profiles, companies, applications from authenticated, anon;
+grant update (full_name, phone, country, degree, experience_years, specialty) on profiles to authenticated;
+grant update (name, country, city, website, contact_email, receive_mode) on companies to authenticated;
+grant update (status) on applications to authenticated;
+
+create policy "own profile" on profiles for select using (id = auth.uid() or is_admin());
+create policy "company sees its applicants" on profiles for select using (
+  exists (select 1 from applications a join jobs j on j.id = a.job_id
+          where a.applicant_id = profiles.id and j.company_id = auth.uid()));
+create policy "update own profile" on profiles for update using (id = auth.uid());
+
+create policy "view companies" on companies for select using (verified or id = auth.uid() or is_admin());
+create policy "update own company" on companies for update using (id = auth.uid());
+
+create policy "view jobs" on jobs for select using (
+  (is_open and exists (select 1 from companies c where c.id = company_id and c.verified))
+  or company_id = auth.uid() or is_admin());
+create policy "verified company inserts jobs" on jobs for insert with check (company_id = auth.uid() and is_verified_company());
+create policy "company updates own jobs" on jobs for update using (company_id = auth.uid());
+create policy "company/admin deletes jobs" on jobs for delete using (company_id = auth.uid() or is_admin());
+
+create policy "applicant applies" on applications for insert with check (
+  applicant_id = auth.uid()
+  and exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'applicant')
+  and exists (select 1 from jobs j where j.id = job_id and j.is_open));
+create policy "view applications" on applications for select using (
+  applicant_id = auth.uid()
+  or exists (select 1 from jobs j where j.id = job_id and j.company_id = auth.uid()));
+create policy "company updates status" on applications for update using (
+  exists (select 1 from jobs j where j.id = job_id and j.company_id = auth.uid()));
+
+create policy "own notifications" on notifications for select using (user_id = auth.uid());
+create policy "mark read" on notifications for update using (user_id = auth.uid());
+
+-- ========== تخزين السيفيات (PDF فقط، 5MB) ==========
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('cvs', 'cvs', false, 5242880, array['application/pdf']);
+
+create policy "upload own cv" on storage.objects for insert to authenticated with check (
+  bucket_id = 'cvs' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "read cv" on storage.objects for select to authenticated using (
+  bucket_id = 'cvs' and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or exists (select 1 from public.applications a join public.jobs j on j.id = a.job_id
+               where a.cv_path = storage.objects.name and j.company_id = auth.uid())));
+
+-- لتحويل حسابك إلى أدمن بعد التسجيل:
+-- update profiles set role = 'admin' where email = 'you@example.com';
+
+-- ========== إشعارات الهاتف (Web Push) ==========
+create table public.push_subscriptions (
+  id bigserial primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table push_subscriptions enable row level security;
+create policy "own subs" on push_subscriptions for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- الشركة تجيب أجهزة المتقدم فقط إذا كان متقدماً على وظيفتها
+create or replace function public.push_targets(app_id bigint)
+returns table (endpoint text, p256dh text, auth text)
+language sql stable security definer set search_path = public as $$
+  select s.endpoint, s.p256dh, s.auth from push_subscriptions s
+  join applications a on a.applicant_id = s.user_id
+  join jobs j on j.id = a.job_id
+  where a.id = app_id and j.company_id = auth.uid();
+$$;

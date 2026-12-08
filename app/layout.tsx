@@ -1,0 +1,44 @@
+import "./globals.css";
+import Link from "next/link";
+import { getUser } from "@/lib/supabase/server";
+
+export const metadata = { title: "وظائف الهندسة الطبية", description: "منصة وظائف الهندسة الطبية في الوطن العربي" };
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { supabase, profile } = await getUser();
+  let unread = 0;
+  if (profile?.role === "applicant") {
+    const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("read", false);
+    unread = count ?? 0;
+  }
+  return (
+    <html lang="ar" dir="rtl">
+      <head><link rel="icon" href="/logo.png" /><link rel="manifest" href="/manifest.json" /><meta name="theme-color" content="#f59e0b" /><link rel="apple-touch-icon" href="/icon.png" /><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet" /></head>
+      <body>
+        <header><div className="in">
+          <Link href="/" className="logo"><img src="/logo.png" alt="" />وظائف الهندسة الطبية</Link>
+          {!profile && <><Link href="/auth/login">دخول</Link><Link href="/auth/signup">حساب جديد</Link></>}
+          {profile?.role === "company" && <Link href="/company">لوحة الشركة</Link>}
+          {profile?.role === "applicant" && <Link href="/me">طلباتي {unread > 0 && `🔔 ${unread}`}</Link>}
+          {profile?.role === "admin" && <Link href="/admin">الإدارة</Link>}
+          {profile && <form action="/auth/signout" method="post"><button className="sec">خروج</button></form>}
+        </div></header>
+        <main>{children}</main>
+        <footer>
+          <div className="dev">
+            <img src="/developer.jpg" alt="مطور الموقع" />
+            <div>
+              <div className="muted">مطوّر الموقع</div>
+              <b>لأي استفسار أو اقتراح تواصل معي</b>
+              <a className="insta" href="https://www.instagram.com/z29u/" target="_blank" rel="noopener noreferrer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+                <span dir="ltr">@z29u</span>
+              </a>
+            </div>
+          </div>
+          <div className="muted">© {new Date().getFullYear()} وظائف الهندسة الطبية</div>
+        </footer>
+      </body>
+    </html>
+  );
+}
