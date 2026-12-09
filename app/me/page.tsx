@@ -21,7 +21,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ msg
       <PushButton />
       <div className="card">
         <div className="row" style={{ alignItems: "center" }}><h2>🔔 الإشعارات</h2>{unread && <form action={markRead} style={{ flex: 0 }}><button className="sec">تعليم كمقروء</button></form>}</div>
-        {notes?.length ? notes.map((n: any) => <div key={n.id} className={`note ${n.read ? "" : "new"}`}><b>{n.title}</b><div className="muted" style={{ whiteSpace: "pre-wrap" }}>{n.body}</div></div>)
+        {notes?.length ? notes.map((n: any) => <Link key={n.id} href={n.link ?? "/me"} className={`note ${n.read ? "" : "new"}`} style={{ display: "block", color: "inherit" }}><b>{n.title}</b><div className="muted" style={{ whiteSpace: "pre-wrap" }}>{n.body}</div></Link>)
           : <p className="muted">لا توجد إشعارات.</p>}
       </div>
       <div className="card">
@@ -56,6 +56,13 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ msg
             <label>سنوات الخبرة<input name="experience_years" type="number" min={0} defaultValue={p.experience_years} /></label>
           </div>
           <label>التخصص الدقيق في المجال (اختياري، في حال عملت سابقاً)<input name="sub_specialty" defaultValue={p.sub_specialty ?? ""} maxLength={150} placeholder="مثلاً: صيانة أجهزة الرنين المغناطيسي، معايرة أجهزة المختبر" /></label>
+          <label>🔔 تنبيهات الوظائف الجديدة
+            <select name="job_alerts" defaultValue={p.job_alerts ?? "country"}>
+              <option value="country">وظائف دولتي فقط</option>
+              <option value="all">كل الدول العربية</option>
+              <option value="off">إيقاف التنبيهات</option>
+            </select>
+          </label>
           <button className="sec">حفظ</button>
         </form>
       </div>

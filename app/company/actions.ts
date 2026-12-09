@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email";
 import { SITE } from "@/lib/constants";
-import { pushToApplicant } from "@/lib/push";
+import { pushToApplicant, pushNewJob } from "@/lib/push";
 
 async function company() {
   const ctx = await getUser();
@@ -15,10 +15,12 @@ async function company() {
 export async function createJob(fd: FormData) {
   const { supabase, user } = await company();
   const f = (k: string) => (fd.get(k) as string) || null;
-  const { error } = await supabase.from("jobs").insert({
+  const { data: job, error } = await supabase.from("jobs").insert({
     company_id: user!.id, title: f("title"), country: f("country"), city: f("city"), specialty: f("specialty"),
     degree: f("degree"), job_type: f("job_type"), min_experience: Number(fd.get("min_experience") || 0), description: f("description"),
-  });
+  }).select("id, title, country, city").single();
+  // إشعار هاتف للمتقدمين المشتركين بالتنبيهات
+  if (job) await pushNewJob(supabase, job.id, { title: `🆕 وظيفة جديدة: ${job.title}`, body: `${job.country}${job.city ? " - " + job.city : ""}`, url: `/jobs/${job.id}` });
   redirect("/company?" + (error ? "error=" + encodeURIComponent("تعذر النشر — تأكد أن حساب الشركة موثّق") : "msg=" + encodeURIComponent("تم نشر الإعلان ✅")));
 }
 
