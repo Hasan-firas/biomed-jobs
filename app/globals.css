@@ -94,3 +94,7 @@ footer { max-width: 1080px; margin: 0 auto; padding: 10px 20px 40px; display: gr
   background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af); }
 .insta:hover { color: #fff; transform: translateY(-1px); filter: brightness(1.1); }
 @media (max-width: 520px) { .dev { flex-direction: column; text-align: center; } }
+details.interview summary { list-style: none; cursor: pointer; margin-top: 10px; } details.interview summary::-webkit-details-marker { display: none; }
+details.interview[open] summary { opacity: .6; }
+.contact { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.contact a { background: #fff; border: 1px solid var(--b); padding: 6px 14px; border-radius: 999px; font-weight: 700; }

@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { DEGREES, COUNTRIES, STATUS } from "@/lib/constants";
-import { setStatus } from "../../actions";
+import { setStatus, approveInterview } from "../../actions";
 
 type SP = Promise<{ status?: string; degree?: string; country?: string; minexp?: string }>;
 
@@ -41,9 +41,21 @@ export default async function Applicants({ params, searchParams }: { params: Pro
             <a className="btn" href={`/cv/${a.id}`} target="_blank">📄 فتح السيفي</a>
           </div>
           {a.cover_letter && <p style={{ whiteSpace: "pre-wrap" }}>{a.cover_letter}</p>}
+          {a.interview_details && <div className="note new"><b>تفاصيل المقابلة المرسلة:</b><div style={{ whiteSpace: "pre-wrap" }}>{a.interview_details}</div></div>}
+          {a.status !== "interview" && a.status !== "hired" && (
+            <details className="interview">
+              <summary className="btn">✅ موافقة على مقابلة</summary>
+              <form action={approveInterview.bind(null, a.id, Number(id))} className="stack" style={{ marginTop: 10 }}>
+                <label>تفاصيل المقابلة (تصل للمتقدم بالإشعار)
+                  <textarea name="details" style={{ minHeight: 90 }} placeholder={"الموعد: الأحد 14/12 الساعة 10 صباحاً\nالمكان: بغداد – الكرادة، مقر الشركة (أو رابط Zoom)\nملاحظات: إحضار الشهادة الأصلية"} />
+                </label>
+                <button>إرسال الموافقة</button>
+              </form>
+            </details>
+          )}
           <div className="row" style={{ marginTop: 10 }}>
-            {(["shortlisted", "interview", "hired", "rejected"] as const).map(s => (
-              <form key={s} action={setStatus.bind(null, a.id, Number(id), s)}><button className={s === "interview" ? "" : "sec"} disabled={a.status === s} style={{ width: "100%" }}>{s === "interview" ? "✅ موافقة على مقابلة" : STATUS[s]}</button></form>
+            {(["shortlisted", "hired", "rejected"] as const).map(s => (
+              <form key={s} action={setStatus.bind(null, a.id, Number(id), s)}><button className="sec" disabled={a.status === s} style={{ width: "100%" }}>{STATUS[s]}</button></form>
             ))}
           </div>
         </div>

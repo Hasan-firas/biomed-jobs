@@ -61,7 +61,11 @@ export default async function Company({ searchParams }: { searchParams: Promise<
               <option value="both">الاثنين معاً</option>
             </select>
           </label>
-          <label>إيميل الاستلام<input name="contact_email" type="email" defaultValue={co?.contact_email ?? ""} dir="ltr" /></label>
+          <div className="row">
+            <label>إيميل الاستلام والتواصل<input name="contact_email" type="email" defaultValue={co?.contact_email ?? ""} dir="ltr" /></label>
+            <label>هاتف التواصل<input name="phone" type="tel" defaultValue={co?.phone ?? ""} dir="ltr" /></label>
+          </div>
+          <p className="muted">يظهر إيميل وهاتف التواصل للمتقدم فقط بعد الموافقة على مقابلته.</p>
           <button className="sec">حفظ</button>
         </form>
       </div>

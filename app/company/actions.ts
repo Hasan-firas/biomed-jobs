@@ -31,7 +31,7 @@ export async function toggleJob(id: number, open: boolean) {
 export async function saveSettings(fd: FormData) {
   const { supabase, user } = await company();
   const f = (k: string) => (fd.get(k) as string) || null;
-  await supabase.from("companies").update({ name: f("name"), city: f("city"), website: f("website"), contact_email: f("contact_email"), receive_mode: f("receive_mode") }).eq("id", user!.id);
+  await supabase.from("companies").update({ name: f("name"), city: f("city"), website: f("website"), contact_email: f("contact_email"), receive_mode: f("receive_mode"), phone: f("phone") }).eq("id", user!.id);
   redirect("/company?msg=" + encodeURIComponent("تم حفظ الإعدادات"));
 }
 
@@ -46,5 +46,22 @@ export async function setStatus(appId: number, jobId: number, status: string) {
       `<p>مرحباً ${p.full_name}،</p><p>وافقت <b>${j.companies.name}</b> على إجراء مقابلة معك لوظيفة <b>${j.title}</b>. ستتواصل معك الشركة قريباً.</p><p><a href="${SITE}/me">عرض طلباتي</a></p>`);
   const titles: Record<string, string> = { interview: "🎉 تمت الموافقة على مقابلتك", shortlisted: "تم ترشيحك مبدئياً", hired: "🎉 تم قبولك في الوظيفة", rejected: "تحديث على طلبك" };
   if (a && titles[status]) await pushToApplicant(supabase, appId, { title: titles[status], body: `${j.companies.name} — ${j.title}`, url: "/me" });
+  revalidatePath(`/company/jobs/${jobId}`);
+}
+
+export async function approveInterview(appId: number, jobId: number, fd: FormData) {
+  const { supabase } = await company();
+  const details = String(fd.get("details") || "").trim().slice(0, 1000) || null;
+  const { data: a } = await supabase.from("applications").update({ status: "interview", interview_details: details }).eq("id", appId)
+    .select("profiles(email, full_name), jobs(title, companies(name, contact_email, phone))").single();
+  const p: any = a?.profiles, j: any = a?.jobs;
+  if (p?.email) {
+    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+    await sendEmail(p.email, "🎉 تمت الموافقة على مقابلتك",
+      `<p>مرحباً ${esc(p.full_name ?? "")}،</p><p>وافقت <b>${esc(j.companies.name)}</b> على مقابلتك لوظيفة <b>${esc(j.title)}</b>.</p>` +
+      (details ? `<p><b>تفاصيل المقابلة:</b><br>${esc(details).replace(/\n/g, "<br>")}</p>` : "") +
+      `<p>للتواصل: ${esc(j.companies.contact_email ?? "")} ${esc(j.companies.phone ?? "")}</p><p><a href="${SITE}/me">عرض طلباتي</a></p>`);
+  }
+  if (a) await pushToApplicant(supabase, appId, { title: "🎉 تمت الموافقة على مقابلتك", body: `${j.companies.name} — ${j.title}${details ? "\n" + details : ""}`, url: "/me" });
   revalidatePath(`/company/jobs/${jobId}`);
 }
