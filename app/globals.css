@@ -109,3 +109,11 @@ details.interview[open] summary { opacity: .6; }
 .count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 12px; font-weight: 800; margin-inline-start: 6px; }
 .inbox { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 14px; color: var(--t); border-bottom: 1px solid var(--b); }
 .inbox:hover { background: #fffbeb; } .inbox .last { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0 !important; border-radius: 50% !important; }
+.bell .count { position: absolute; top: 2px; left: 0; margin: 0; border: 2px solid #fff; }
+.tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+.tabs a { padding: 6px 16px; border-radius: 999px; background: #f1f5f9; color: var(--t); font-weight: 700; font-size: 14px; }
+.tabs a.on { background: var(--grad); color: #fff; }
+.nitem { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; color: var(--t); border-bottom: 1px solid var(--b); }
+.nitem:hover { background: #fffbeb; } .nitem.new { background: #fffbeb; }
+.nicon { font-size: 22px; } .dot { width: 10px; height: 10px; border-radius: 50%; background: #f97316; margin-top: 8px; }
