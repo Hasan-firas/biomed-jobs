@@ -2,4 +2,4 @@ export const COUNTRIES = ["العراق","السعودية","الإمارات","
 export const DEGREES = ["دبلوم","بكالوريوس","ماجستير","دكتوراه"];
 export const JOB_TYPES = ["دوام كامل","دوام جزئي","عقد","تدريب"];
 export const STATUS: Record<string, string> = { new: "جديد", shortlisted: "مرشح", interview: "مقابلة", rejected: "مرفوض", hired: "مقبول" };
-export const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://biomed-jobs.vercel.app";
+export const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://biomed-jobs.online";
