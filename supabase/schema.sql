@@ -349,3 +349,7 @@ language sql stable security definer set search_path = public as $$
     and s.user_id = case when ap.applicant_id = auth.uid() then j.company_id else ap.applicant_id end;
 $$;
 grant execute on function public.chat_push_targets(bigint) to authenticated;
+
+-- التخصص الدقيق (اختياري) للمتقدم
+alter table public.profiles add column if not exists sub_specialty text;
+grant update (full_name, phone, country, degree, experience_years, specialty, sub_specialty) on public.profiles to authenticated;

@@ -12,7 +12,7 @@ export default async function Applicants({ params, searchParams }: { params: Pro
   const { data: job } = await supabase.from("jobs").select("title").eq("id", id).eq("company_id", user!.id).single();
   if (!job) notFound();
 
-  let q = supabase.from("applications").select("*, profiles!inner(full_name, email, phone, country, degree, experience_years, specialty)")
+  let q = supabase.from("applications").select("*, profiles!inner(full_name, email, phone, country, degree, experience_years, specialty, sub_specialty)")
     .eq("job_id", id).order("created_at", { ascending: false });
   if (sp.status) q = q.eq("status", sp.status);
   if (sp.degree) q = q.eq("profiles.degree", sp.degree);
@@ -36,6 +36,7 @@ export default async function Applicants({ params, searchParams }: { params: Pro
             <div>
               <h3 style={{ margin: 0 }}>{a.profiles.full_name} <span className={`badge ${a.status}`}>{STATUS[a.status]}</span></h3>
               <div className="muted">{a.profiles.country} · {a.profiles.degree ?? "—"} · {a.profiles.experience_years} سنوات · {a.profiles.specialty ?? ""}</div>
+              {a.profiles.sub_specialty && <div className="muted">🎯 التخصص الدقيق: {a.profiles.sub_specialty}</div>}
               <div className="muted" dir="ltr" style={{ textAlign: "right" }}>{a.profiles.email} {a.profiles.phone}</div>
             </div>
             <a className="btn" href={`/cv/${a.id}`} target="_blank">📄 فتح السيفي</a>

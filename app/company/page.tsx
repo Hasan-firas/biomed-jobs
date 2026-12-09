@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
-import { COUNTRIES, DEGREES, SPECIALTIES, JOB_TYPES } from "@/lib/constants";
+import { COUNTRIES, DEGREES, JOB_TYPES } from "@/lib/constants";
 import { createJob, toggleJob, saveSettings } from "./actions";
 
 export default async function Company({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
@@ -40,7 +40,7 @@ export default async function Company({ searchParams }: { searchParams: Promise<
             <label>نوع الدوام<select name="job_type">{JOB_TYPES.map(c => <option key={c}>{c}</option>)}</select></label>
           </div>
           <div className="row">
-            <label>الاختصاص<select name="specialty">{SPECIALTIES.map(c => <option key={c}>{c}</option>)}</select></label>
+            <label>التخصص المطلوب<input name="specialty" maxLength={100} placeholder="مثلاً: صيانة أجهزة الأشعة" /></label>
             <label>الشهادة المطلوبة<select name="degree">{DEGREES.map(c => <option key={c}>{c}</option>)}</select></label>
             <label>أقل خبرة (سنوات)<input name="min_experience" type="number" min={0} defaultValue={0} /></label>
           </div>

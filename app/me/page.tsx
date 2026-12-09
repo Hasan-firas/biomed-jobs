@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
-import { COUNTRIES, DEGREES, SPECIALTIES, STATUS } from "@/lib/constants";
+import { COUNTRIES, DEGREES, STATUS } from "@/lib/constants";
 import { saveProfile, markRead } from "./actions";
 import PushButton from "../push/PushButton";
 
@@ -52,9 +52,10 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ msg
           </div>
           <div className="row">
             <label>الشهادة<select name="degree" defaultValue={p.degree ?? ""}><option value="">—</option>{DEGREES.map(c => <option key={c}>{c}</option>)}</select></label>
-            <label>الاختصاص<select name="specialty" defaultValue={p.specialty ?? ""}><option value="">—</option>{SPECIALTIES.map(c => <option key={c}>{c}</option>)}</select></label>
+            <label>التخصص<input name="specialty" defaultValue={p.specialty ?? ""} maxLength={100} placeholder="مثلاً: هندسة طبية، هندسة الأجهزة الطبية" /></label>
             <label>سنوات الخبرة<input name="experience_years" type="number" min={0} defaultValue={p.experience_years} /></label>
           </div>
+          <label>التخصص الدقيق في المجال (اختياري، في حال عملت سابقاً)<input name="sub_specialty" defaultValue={p.sub_specialty ?? ""} maxLength={150} placeholder="مثلاً: صيانة أجهزة الرنين المغناطيسي، معايرة أجهزة المختبر" /></label>
           <button className="sec">حفظ</button>
         </form>
       </div>

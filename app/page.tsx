@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { COUNTRIES, SPECIALTIES } from "@/lib/constants";
+import { COUNTRIES } from "@/lib/constants";
 
-type SP = Promise<{ q?: string; country?: string; specialty?: string; msg?: string }>;
+type SP = Promise<{ q?: string; country?: string; msg?: string }>;
 
 export default async function Home({ searchParams }: { searchParams: SP }) {
-  const { q, country, specialty, msg } = await searchParams;
+  const { q, country, msg } = await searchParams;
   const supabase = await createClient();
   let query = supabase.from("jobs").select("*, companies(name)").eq("is_open", true).order("created_at", { ascending: false }).limit(50);
-  if (q) query = query.or(`title.ilike.%${q.replace(/[%,()]/g, "")}%,description.ilike.%${q.replace(/[%,()]/g, "")}%`);
+  const term = q?.replace(/[%,()]/g, "").trim();
+  // البحث بالمسمى أو التخصص أو الوصف
+  if (term) query = query.or(`title.ilike.%${term}%,specialty.ilike.%${term}%,description.ilike.%${term}%`);
   if (country) query = query.eq("country", country);
-  if (specialty) query = query.eq("specialty", specialty);
   const { data: jobs } = await query;
 
   return (
@@ -20,9 +21,8 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
         <h1>وظائف <span>الهندسة الطبية</span> في الوطن العربي</h1>
         <p>منصة متخصصة تجمع المهندسين الطبيين بالمستشفيات والشركات. النشر مجاني للشركات.</p>
         <form className="search">
-          <input name="q" placeholder="ابحث عن وظيفة… مثلاً: مهندس صيانة أشعة" defaultValue={q} />
+          <input name="q" placeholder="ابحث بالمسمى أو التخصص… مثلاً: صيانة أشعة" defaultValue={q} />
           <select name="country" defaultValue={country ?? ""}><option value="">كل الدول</option>{COUNTRIES.map(c => <option key={c}>{c}</option>)}</select>
-          <select name="specialty" defaultValue={specialty ?? ""}><option value="">كل الاختصاصات</option>{SPECIALTIES.map(c => <option key={c}>{c}</option>)}</select>
           <button>بحث</button>
         </form>
       </section>
