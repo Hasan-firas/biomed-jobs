@@ -117,3 +117,5 @@ details.interview[open] summary { opacity: .6; }
 .nitem { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; color: var(--t); border-bottom: 1px solid var(--b); }
 .nitem:hover { background: #fffbeb; } .nitem.new { background: #fffbeb; }
 .nicon { font-size: 22px; } .dot { width: 10px; height: 10px; border-radius: 50%; background: #f97316; margin-top: 8px; }
+button.danger{background:#fee2e2;color:#b91c1c;box-shadow:none;border:1px solid #fecaca}
+button.danger:hover{background:#ef4444;color:#fff}
