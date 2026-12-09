@@ -23,7 +23,7 @@ export async function apply(jobId: number, fd: FormData) {
   if (up.error) back("فشل رفع الملف، حاول مرة أخرى");
 
   const { error } = await supabase.from("applications").insert({ job_id: jobId, applicant_id: user!.id, cv_path: path, cover_letter: fd.get("cover_letter") || null });
-  if (error) { await supabase.storage.from("cvs").remove([path]); back(error.code === "23505" ? "لقد قدّمت على هذه الوظيفة مسبقاً" : `تعذر إرسال الطلب (${error.code}: ${error.message})`); }
+  if (error) { await supabase.storage.from("cvs").remove([path]); back(error.code === "23505" ? "لقد قدّمت على هذه الوظيفة مسبقاً" : "تعذر إرسال الطلب، حاول مرة أخرى"); }
 
   // إرسال نسخة للشركة على الإيميل إذا اختارت ذلك
   const { data: job } = await supabase.from("jobs").select("title, companies(contact_email, receive_mode)").eq("id", jobId).single();
