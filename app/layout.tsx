@@ -6,10 +6,13 @@ export const metadata = { title: "وظائف الهندسة الطبية", descr
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { supabase, profile } = await getUser();
-  let unread = 0;
-  if (profile?.role === "applicant") {
-    const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("read", false);
-    unread = count ?? 0;
+  let unread = 0, unreadMsgs = 0;
+  if (profile) {
+    const [n, m] = await Promise.all([
+      supabase.from("notifications").select("id", { count: "exact", head: true }).eq("read", false).not("link", "like", "/chat/%"),
+      supabase.from("messages").select("id", { count: "exact", head: true }).eq("read", false).neq("sender_id", profile.id),
+    ]);
+    unread = n.count ?? 0; unreadMsgs = m.count ?? 0;
   }
   return (
     <html lang="ar" dir="rtl">
@@ -18,6 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header><div className="in">
           <Link href="/" className="logo"><img src="/logo.png" alt="" />وظائف الهندسة الطبية</Link>
           {!profile && <><Link href="/auth/login">دخول</Link><Link href="/auth/signup">حساب جديد</Link></>}
+          {(profile?.role === "company" || profile?.role === "applicant") && <Link href="/chats" className="navchat">💬 المحادثات{unreadMsgs > 0 && <span className="count">{unreadMsgs}</span>}</Link>}
           {profile?.role === "company" && <Link href="/company">لوحة الشركة</Link>}
           {profile?.role === "applicant" && <Link href="/me">طلباتي {unread > 0 && `🔔 ${unread}`}</Link>}
           {profile?.role === "admin" && <Link href="/admin">الإدارة</Link>}
