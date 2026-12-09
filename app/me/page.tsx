@@ -33,6 +33,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ msg
             {a.interview_details && <><b>📅 تفاصيل المقابلة</b><div style={{ whiteSpace: "pre-wrap", marginBottom: 8 }}>{a.interview_details}</div></>}
             <b>📞 للتواصل مع {a.jobs.companies?.name}</b>
             <div className="contact">
+              <Link href={`/chat/${a.id}`} className="btn">💬 محادثة الشركة</Link>
               {a.jobs.companies?.contact_email && <a href={`mailto:${a.jobs.companies.contact_email}`} dir="ltr">✉️ {a.jobs.companies.contact_email}</a>}
               {a.jobs.companies?.phone && <a href={`tel:${a.jobs.companies.phone}`} dir="ltr">📱 {a.jobs.companies.phone}</a>}
               {a.jobs.companies?.phone && <a href={`https://wa.me/${a.jobs.companies.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">💬 واتساب</a>}

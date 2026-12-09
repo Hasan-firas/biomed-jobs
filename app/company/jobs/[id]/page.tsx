@@ -41,6 +41,7 @@ export default async function Applicants({ params, searchParams }: { params: Pro
             <a className="btn" href={`/cv/${a.id}`} target="_blank">📄 فتح السيفي</a>
           </div>
           {a.cover_letter && <p style={{ whiteSpace: "pre-wrap" }}>{a.cover_letter}</p>}
+          {(a.status === "interview" || a.status === "hired") && <p><a className="btn" href={`/chat/${a.id}`}>💬 محادثة المتقدم</a></p>}
           {a.interview_details && <div className="note new"><b>تفاصيل المقابلة المرسلة:</b><div style={{ whiteSpace: "pre-wrap" }}>{a.interview_details}</div></div>}
           {a.status !== "interview" && a.status !== "hired" && (
             <details className="interview">
