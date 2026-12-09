@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { SITE } from "@/lib/constants";
 
@@ -20,7 +21,10 @@ export async function signup(fd: FormData) {
 
 export async function login(fd: FormData) {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: String(fd.get("email")), password: String(fd.get("password")) });
-  if (error) redirect("/auth/login?error=" + encodeURIComponent("البريد أو كلمة المرور غير صحيحة، أو الحساب غير مفعّل بعد"));
-  redirect("/");
+  const { data, error } = await supabase.auth.signInWithPassword({ email: String(fd.get("email")), password: String(fd.get("password")) });
+  if (error) redirect("/auth/login?error=" + encodeURIComponent(error.message.includes("confirm") ? "الحساب غير مفعّل بعد — افتح رابط التأكيد في بريدك" : "البريد أو كلمة المرور غير صحيحة"));
+  const { data: p } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+  // تحديث الهيدر وإرسال كل مستخدم للوحته
+  revalidatePath("/", "layout");
+  redirect(p?.role === "company" ? "/company" : p?.role === "admin" ? "/admin" : "/me");
 }
