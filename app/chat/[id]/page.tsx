@@ -8,19 +8,23 @@ export default async function Chat({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const { supabase, user, profile } = await getUser();
   if (!user) redirect("/auth/login");
-  const { data: a } = await supabase.from("applications")
-    .select("id, status, interview_details, applicant_id, profiles(full_name), jobs(id, title, companies(name))").eq("id", id).single();
+  // الاستعلامات بالتوازي بدل وحدة ورا وحدة
+  const [{ data: a }, { data: ok }, { data: msgs }] = await Promise.all([
+    supabase.from("applications").select("id, status, interview_details, applicant_id, profiles(full_name), jobs(id, title, companies(name))").eq("id", id).single(),
+    supabase.rpc("can_chat", { app: Number(id) }),
+    supabase.from("messages").select("*").eq("application_id", id).order("created_at"),
+  ]);
   if (!a) notFound();
-  const { data: ok } = await supabase.rpc("can_chat", { app: Number(id) });
   const job: any = a.jobs, ap: any = a.profiles;
   const isCompany = profile?.role === "company";
   const peer = isCompany ? ap?.full_name : job?.companies?.name;
 
   if (!ok) return <div className="card">المحادثة تُفتح بعد موافقة الشركة على المقابلة. <Link href={isCompany ? `/company/jobs/${job?.id}` : "/me"}>رجوع</Link></div>;
 
-  const { data: msgs } = await supabase.from("messages").select("*").eq("application_id", id).order("created_at");
-  await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("link", `/chat/${id}`).eq("read", false);
-  await supabase.from("messages").update({ read: true }).eq("application_id", id).neq("sender_id", user.id).eq("read", false);
+  await Promise.all([
+    supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("link", `/chat/${id}`).eq("read", false),
+    supabase.from("messages").update({ read: true }).eq("application_id", id).neq("sender_id", user.id).eq("read", false),
+  ]);
 
   return (
     <div className="card chat">
