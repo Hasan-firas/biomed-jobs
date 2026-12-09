@@ -15,7 +15,14 @@ export async function signup(fd: FormData) {
       data: { role, full_name: fd.get("full_name"), company_name: fd.get("company_name"), country: fd.get("country"), phone: fd.get("phone") },
     },
   });
-  if (error) redirect(`/auth/signup?role=${role}&error=${encodeURIComponent(error.message)}`);
+  if (error) {
+    const m = error.message.toLowerCase();
+    const msg = m.includes("rate limit") ? "تم تجاوز عدد رسائل التأكيد المسموح حالياً. حاول بعد ساعة."
+      : m.includes("already registered") ? "هذا البريد مسجّل مسبقاً. سجّل دخول بدلاً من ذلك."
+      : m.includes("password") ? "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل."
+      : "تعذّر إنشاء الحساب. تأكد من البيانات وحاول مرة أخرى.";
+    redirect(`/auth/signup?role=${role}&error=${encodeURIComponent(msg)}`);
+  }
   redirect("/auth/login?msg=" + encodeURIComponent("تم إرسال رسالة تأكيد إلى بريدك الإلكتروني. افتحها لتفعيل حسابك."));
 }
 
