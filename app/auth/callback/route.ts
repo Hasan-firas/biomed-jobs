@@ -8,5 +8,5 @@ export async function GET(req: Request) {
     const supabase = await createClient();
     await supabase.auth.exchangeCodeForSession(code);
   }
-  return NextResponse.redirect(new URL("/?msg=" + encodeURIComponent("تم تفعيل حسابك بنجاح ✅"), url.origin));
+  return NextResponse.redirect(new URL("/?msg=" + encodeURIComponent("تم تفعيل حسابك بنجاح"), url.origin));
 }

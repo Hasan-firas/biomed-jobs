@@ -20,7 +20,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ msg
       {msg && <div className="msg">{msg}</div>}
       <PushButton />
       <div className="card">
-        <div className="row" style={{ alignItems: "center" }}><h2>🔔 الإشعارات</h2>{unread && <form action={markRead} style={{ flex: 0 }}><button className="sec">تعليم كمقروء</button></form>}</div>
+        <div className="row" style={{ alignItems: "center" }}><h2>الإشعارات</h2>{unread && <form action={markRead} style={{ flex: 0 }}><button className="sec">تعليم كمقروء</button></form>}</div>
         {notes?.length ? notes.map((n: any) => <Link key={n.id} href={n.link ?? "/me"} className={`note ${n.read ? "" : "new"}`} style={{ display: "block", color: "inherit" }}><b>{n.title}</b><div className="muted" style={{ whiteSpace: "pre-wrap" }}>{n.body}</div></Link>)
           : <p className="muted">لا توجد إشعارات.</p>}
       </div>
@@ -33,10 +33,10 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ msg
             {a.interview_details && <><b>📅 تفاصيل المقابلة</b><div style={{ whiteSpace: "pre-wrap", marginBottom: 8 }}>{a.interview_details}</div></>}
             <b>📞 للتواصل مع {a.jobs.companies?.name}</b>
             <div className="contact">
-              <Link href={`/chat/${a.id}`} className="btn">💬 محادثة الشركة</Link>
+              <Link href={`/chat/${a.id}`} className="btn">محادثة الشركة</Link>
               {a.jobs.companies?.contact_email && <a href={`mailto:${a.jobs.companies.contact_email}`} dir="ltr">✉️ {a.jobs.companies.contact_email}</a>}
               {a.jobs.companies?.phone && <a href={`tel:${a.jobs.companies.phone}`} dir="ltr">📱 {a.jobs.companies.phone}</a>}
-              {a.jobs.companies?.phone && <a href={`https://wa.me/${a.jobs.companies.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">💬 واتساب</a>}
+              {a.jobs.companies?.phone && <a href={`https://wa.me/${a.jobs.companies.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">واتساب</a>}
             </div>
           </div></td></tr>}</Fragment>))}</tbody></table>
           : <p className="muted">ما قدّمت على أي وظيفة بعد. <Link href="/">تصفّح الوظائف</Link></p>}
@@ -56,7 +56,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ msg
             <label>سنوات الخبرة<input name="experience_years" type="number" min={0} defaultValue={p.experience_years} /></label>
           </div>
           <label>التخصص الدقيق في المجال (اختياري، في حال عملت سابقاً)<input name="sub_specialty" defaultValue={p.sub_specialty ?? ""} maxLength={150} placeholder="مثلاً: صيانة أجهزة الرنين المغناطيسي، معايرة أجهزة المختبر" /></label>
-          <label>🔔 تنبيهات الوظائف الجديدة
+          <label>تنبيهات الوظائف الجديدة
             <select name="job_alerts" defaultValue={p.job_alerts ?? "country"}>
               <option value="country">وظائف دولتي فقط</option>
               <option value="all">كل الدول العربية</option>

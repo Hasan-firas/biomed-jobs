@@ -26,7 +26,7 @@ export default async function Chats() {
 
   return (
     <div className="card" style={{ maxWidth: 760, margin: "auto" }}>
-      <h1>💬 المحادثات</h1>
+      <h1>المحادثات</h1>
       {rows.length ? rows.map(({ a, last, unread }) => (
         <Link key={a.id} href={`/chat/${a.id}`} className="inbox">
           <div className="co">{(isCompany ? a.profiles?.full_name : a.jobs?.companies?.name)?.[0] ?? "؟"}</div>

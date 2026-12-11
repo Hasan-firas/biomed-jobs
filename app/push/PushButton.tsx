@@ -27,7 +27,7 @@ export default function PushButton() {
   if (state === "loading") return null;
   return (
     <div className="push">
-      {state === "on" && <span>✅ إشعارات الهاتف مفعّلة على هذا الجهاز</span>}
+      {state === "on" && <span>إشعارات الهاتف مفعّلة على هذا الجهاز</span>}
       {state === "off" && <><span>📲 فعّل الإشعارات حتى يوصلك تنبيه على شاشة التلفون بالوظائف الجديدة ولما شركة توافق على مقابلتك</span><button onClick={enable}>تفعيل الإشعارات</button></>}
       {state === "denied" && <span>⚠️ الإشعارات محظورة. فعّلها من إعدادات المتصفح لهذا الموقع.</span>}
       {state === "ios" && <span>📲 على الآيفون: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»، وافتح الموقع من الأيقونة حتى تكدر تفعّل الإشعارات.</span>}

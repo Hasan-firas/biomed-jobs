@@ -21,7 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header><div className="in">
           <Link href="/" className="logo"><img src="/logo.png" alt="" />وظائف الهندسة الطبية</Link>
           {!profile && <><Link href="/auth/login">دخول</Link><Link href="/auth/signup">حساب جديد</Link></>}
-          {(profile?.role === "company" || profile?.role === "applicant") && <Link href="/chats" className="navchat">💬 المحادثات{unreadMsgs > 0 && <span className="count">{unreadMsgs}</span>}</Link>}
+          {(profile?.role === "company" || profile?.role === "applicant") && <Link href="/chats" className="navchat">المحادثات{unreadMsgs > 0 && <span className="count">{unreadMsgs}</span>}</Link>}
           {profile?.role === "company" && <Link href="/company">لوحة الشركة</Link>}
           {profile?.role === "applicant" && <Link href="/me">طلباتي</Link>}
           {profile?.role === "admin" && <Link href="/admin">الإدارة</Link>}

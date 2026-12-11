@@ -42,11 +42,11 @@ export default async function Applicants({ params, searchParams }: { params: Pro
             <a className="btn" href={`/cv/${a.id}`} target="_blank">📄 فتح السيفي</a>
           </div>
           {a.cover_letter && <p style={{ whiteSpace: "pre-wrap" }}>{a.cover_letter}</p>}
-          {(a.status === "interview" || a.status === "hired") && <p><a className="btn" href={`/chat/${a.id}`}>💬 محادثة المتقدم</a></p>}
+          {(a.status === "interview" || a.status === "hired") && <p><a className="btn" href={`/chat/${a.id}`}>محادثة المتقدم</a></p>}
           {a.interview_details && <div className="note new"><b>تفاصيل المقابلة المرسلة:</b><div style={{ whiteSpace: "pre-wrap" }}>{a.interview_details}</div></div>}
           {a.status !== "interview" && a.status !== "hired" && (
             <details className="interview">
-              <summary className="btn">✅ موافقة على مقابلة</summary>
+              <summary className="btn">موافقة على مقابلة</summary>
               <form action={approveInterview.bind(null, a.id, Number(id))} className="stack" style={{ marginTop: 10 }}>
                 <label>تفاصيل المقابلة (تصل للمتقدم بالإشعار)
                   <textarea name="details" style={{ minHeight: 90 }} placeholder={"الموعد: الأحد 14/12 الساعة 10 صباحاً\nالمكان: بغداد – الكرادة، مقر الشركة (أو رابط Zoom)\nملاحظات: إحضار الشهادة الأصلية"} />

@@ -21,11 +21,15 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
         <h1>وظائف <span>الهندسة الطبية</span> في الوطن العربي</h1>
         <p>منصة متخصصة تجمع المهندسين الطبيين بالمستشفيات والشركات. النشر مجاني للشركات.</p>
         <form className="search">
-          <input name="q" placeholder="ابحث بالمسمى أو التخصص… مثلاً: صيانة أشعة" defaultValue={q} />
-          <select name="country" defaultValue={country ?? ""}><option value="">كل الدول</option>{COUNTRIES.map(c => <option key={c}>{c}</option>)}</select>
+          <input name="q" aria-label="بحث" placeholder="ابحث بالمسمى أو التخصص… مثلاً: صيانة أشعة" defaultValue={q} />
+          <select name="country" aria-label="الدولة" defaultValue={country ?? ""}><option value="">كل الدول</option>{COUNTRIES.map(c => <option key={c}>{c}</option>)}</select>
           <button>بحث</button>
         </form>
       </section>
+      <div className="results">
+        <h2>{term || country ? "نتائج البحث" : "أحدث الوظائف"}</h2>
+        <span className="muted">{jobs?.length ?? 0} وظيفة</span>
+      </div>
       <div className="grid">
         {jobs?.length ? jobs.map((j: any) => (
           <Link key={j.id} href={`/jobs/${j.id}`} className="card job">
@@ -36,7 +40,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
               <div className="tags">{j.specialty && <span>{j.specialty}</span>}{j.job_type && <span>{j.job_type}</span>}{j.min_experience > 0 && <span>{j.min_experience}+ سنوات</span>}</div>
             </div>
           </Link>
-        )) : <div className="card muted">لا توجد وظائف مطابقة حالياً.</div>}
+        )) : <div className="card empty"><b>لا توجد وظائف مطابقة حالياً</b><span className="muted">جرّب كلمة أخرى أو اختر «كل الدول».</span>{(term || country) && <p><Link href="/" className="btn sec">عرض كل الوظائف</Link></p>}</div>}
       </div>
     </>
   );

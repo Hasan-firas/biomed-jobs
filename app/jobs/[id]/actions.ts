@@ -34,5 +34,5 @@ export async function apply(jobId: number, fd: FormData) {
       `<p>تقدّم <b>${profile.full_name}</b> (${profile.experience_years} سنوات خبرة، ${profile.degree ?? "-"}) على وظيفة <b>${job!.title}</b>.</p>
        <p><a href="${signed?.signedUrl}">تحميل السيرة الذاتية (PDF)</a> — الرابط صالح 7 أيام.</p>`);
   }
-  redirect("/me?msg=" + encodeURIComponent("تم إرسال طلبك بنجاح ✅"));
+  redirect("/me?msg=" + encodeURIComponent("تم إرسال طلبك بنجاح"));
 }

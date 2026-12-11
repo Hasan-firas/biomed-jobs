@@ -21,7 +21,7 @@ export async function createJob(fd: FormData) {
   }).select("id, title, country, city").single();
   // إشعار هاتف للمتقدمين المشتركين بالتنبيهات
   if (job) await pushNewJob(supabase, job.id, { title: `🆕 وظيفة جديدة: ${job.title}`, body: `${job.country}${job.city ? " - " + job.city : ""}`, url: `/jobs/${job.id}` });
-  redirect("/company?" + (error ? "error=" + encodeURIComponent("تعذر النشر — تأكد أن حساب الشركة موثّق") : "msg=" + encodeURIComponent("تم نشر الإعلان ✅")));
+  redirect("/company?" + (error ? "error=" + encodeURIComponent("تعذر النشر — تأكد أن حساب الشركة موثّق") : "msg=" + encodeURIComponent("تم نشر الإعلان")));
 }
 
 export async function toggleJob(id: number, open: boolean) {

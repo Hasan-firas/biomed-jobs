@@ -19,18 +19,18 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
   if (tab === "jobs") q = q.like("link", "/jobs/%");
   if (tab === "apps") q = q.not("link", "like", "/jobs/%");
   const { data: notes } = await q;
-  const tabs = [["all", "الكل"], ["jobs", "🆕 وظائف جديدة"], ["apps", "📋 طلباتي"]];
+  const tabs = [["all", "الكل"], ["jobs", "وظائف جديدة"], ["apps", "طلباتي"]];
 
   return (
     <div className="card" style={{ maxWidth: 760, margin: "auto" }}>
       <div className="row" style={{ alignItems: "center" }}>
-        <h1 style={{ margin: 0 }}>🔔 الإشعارات</h1>
+        <h1 style={{ margin: 0 }}>الإشعارات</h1>
         {notes?.some((n: any) => !n.read) && <form action={markAll} style={{ flex: 0 }}><button className="sec" style={{ whiteSpace: "nowrap" }}>تعليم الكل كمقروء</button></form>}
       </div>
       <div className="tabs">{tabs.map(([k, v]) => <Link key={k} href={`/notifications?tab=${k}`} className={tab === k ? "on" : ""}>{v}</Link>)}</div>
       {notes?.length ? notes.map((n: any) => (
         <Link key={n.id} href={`/notifications/${n.id}`} className={`nitem ${n.read ? "" : "new"}`}>
-          <span className="nicon">{n.link?.startsWith("/jobs/") ? "🆕" : "📋"}</span>
+          <span className="nicon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{n.link?.startsWith("/jobs/") ? <><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></> : <><path d="M9 4h6v3H9z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/></>}</svg></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <b>{n.title}</b>
             <div className="muted" style={{ whiteSpace: "pre-wrap" }}>{n.body}</div>

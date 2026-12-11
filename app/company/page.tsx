@@ -16,7 +16,7 @@ export default async function Company({ searchParams }: { searchParams: Promise<
     <>
       <h1>لوحة {co?.name}</h1>
       {msg && <div className="msg">{msg}</div>}{error && <div className="msg err">{error}</div>}
-      {notes?.length ? <div className="card"><h2>🔔 رسائل جديدة</h2>{notes.map((n: any) => (
+      {notes?.length ? <div className="card"><h2>رسائل جديدة</h2>{notes.map((n: any) => (
         <Link key={n.id} href={n.link ?? "#"} className="note new" style={{ display: "block", color: "inherit" }}><b>{n.title}</b><div className="muted" style={{ whiteSpace: "pre-wrap" }}>{n.body}</div></Link>))}</div> : null}
       {!co?.verified && <div className="msg err">⏳ حسابك قيد المراجعة. تقدر تنشر الإعلانات بعد ما توثّقه الإدارة.</div>}
 
