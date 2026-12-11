@@ -47,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
           <div className="muted">© {new Date().getFullYear()} وظائف الهندسة الطبية</div>
+          <div className="muted credit">صورة الواجهة: <a href="https://commons.wikimedia.org/wiki/File:MRI_Scanner_at_Narayana_Multispeciality_Hospital,_Jaipur.jpg" target="_blank" rel="noopener noreferrer">GeorgeWilliams21</a>، <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div>
         </footer>
       </body>
     </html>

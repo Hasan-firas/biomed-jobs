@@ -17,14 +17,20 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   return (
     <>
       {msg && <div className="msg">{msg}</div>}
-      <section className="hero">
-        <h1>وظائف <span>الهندسة الطبية</span> في الوطن العربي</h1>
-        <p>منصة متخصصة تجمع المهندسين الطبيين بالمستشفيات والشركات. النشر مجاني للشركات.</p>
-        <form className="search">
-          <input name="q" aria-label="بحث" placeholder="ابحث بالمسمى أو التخصص… مثلاً: صيانة أشعة" defaultValue={q} />
-          <select name="country" aria-label="الدولة" defaultValue={country ?? ""}><option value="">كل الدول</option>{COUNTRIES.map(c => <option key={c}>{c}</option>)}</select>
-          <button>بحث</button>
-        </form>
+      <section className="hero hero-split" data-enter>
+        <div className="hero-copy">
+          <h1>وظائف <span>الهندسة الطبية</span> في الوطن العربي</h1>
+          <p>منصة متخصصة تجمع المهندسين الطبيين بالمستشفيات والشركات. النشر مجاني للشركات.</p>
+          <form className="search">
+            <input name="q" aria-label="بحث" placeholder="ابحث بالمسمى أو التخصص… مثلاً: صيانة أشعة" defaultValue={q} />
+            <select name="country" aria-label="الدولة" defaultValue={country ?? ""}><option value="">كل الدول</option>{COUNTRIES.map(c => <option key={c}>{c}</option>)}</select>
+            <button>ابحث عن وظيفة</button>
+          </form>
+        </div>
+        <figure className="hero-photo">
+          {/* صورة مؤقتة (ويكيميديا: GeorgeWilliams21، CC BY-SA 4.0) — استبدلها بصورة خاصة بالمنصة */}
+          <img src="/assets/img/mri-1280.jpg" srcSet="/assets/img/mri-640.jpg 640w, /assets/img/mri-1280.jpg 1280w" sizes="(max-width: 860px) 100vw, 48vw" width={1280} height={854} alt="مهندس طبي بجانب جهاز رنين مغناطيسي" fetchPriority="high" />
+        </figure>
       </section>
       <div className="results">
         <h2>{term || country ? "نتائج البحث" : "أحدث الوظائف"}</h2>
