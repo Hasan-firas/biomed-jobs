@@ -46,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
               <div className="tags">{j.specialty && <span>{j.specialty}</span>}{j.job_type && <span>{j.job_type}</span>}{j.min_experience > 0 && <span>{j.min_experience}+ سنوات</span>}</div>
             </div>
           </Link>
-        )) : <div className="card empty"><b>لا توجد وظائف مطابقة حالياً</b><span className="muted">جرّب كلمة أخرى أو اختر «كل الدول».</span>{(term || country) && <p><Link href="/" className="btn sec">عرض كل الوظائف</Link></p>}</div>}
+        )) : <div className="card empty">{term || country ? <><b>لا توجد وظائف مطابقة حالياً</b><span className="muted">جرّب كلمة أخرى أو اختر «كل الدول».</span></> : <><b>لا توجد وظائف منشورة بعد</b><span className="muted">تابعنا، الوظائف الجديدة تظهر هنا فور نشرها.</span></>}{(term || country) && <p><Link href="/" className="btn sec">عرض كل الوظائف</Link></p>}</div>}
       </div>
     </>
   );

@@ -151,3 +151,10 @@ button.danger:hover{background:#ef4444;color:#fff}
 }
 @media (min-width: 861px) { .hero-split .search { flex-wrap: nowrap; } .hero-split .search input { min-width: 0; } .hero-split .search select { flex: 0 0 120px; min-width: 0; } .hero-split .search button { flex: 0 0 auto; white-space: nowrap; } }
 .credit { font-size: 12px; }
+@media (max-width: 520px) {
+  header .in { gap: 2px; padding-inline: 14px; }
+  header .logo { font-size: 14.5px; gap: 6px; padding-inline: 0; }
+  header .logo img { width: 32px; height: 32px; }
+  header a { padding: 6px 8px; font-size: 13.5px; white-space: nowrap; }
+  header .bell { width: 40px; height: 40px; }
+}
