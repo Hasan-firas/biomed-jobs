@@ -32,6 +32,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           <img src="/assets/img/mri-1280.jpg" srcSet="/assets/img/mri-640.jpg 640w, /assets/img/mri-1280.jpg 1280w" sizes="(max-width: 860px) 100vw, 48vw" width={1280} height={854} alt="مهندس طبي بجانب جهاز رنين مغناطيسي" fetchPriority="high" />
         </figure>
       </section>
+      <nav className="tabs" aria-label="نوع الوظائف"><Link href="/" className="on">وظائف المنصة</Link><Link href="/external">وظائف من القنوات</Link></nav>
       <div className="results">
         <h2>{term || country ? "نتائج البحث" : "أحدث الوظائف"}</h2>
         <span className="muted">{jobs?.length ?? 0} وظيفة</span>
