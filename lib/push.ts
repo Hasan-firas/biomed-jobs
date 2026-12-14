@@ -17,11 +17,16 @@ export async function pushNewJob(supabase: SupabaseClient, jobId: number, msg: M
   return send(supabase, "new_job_push_targets", jobId, msg);
 }
 
-async function send(supabase: SupabaseClient, fn: string, appId: number, msg: Msg) {
+// الأدمن يبلّغ الشركة (مثلاً عند توثيق حسابها)
+export async function pushToCompany(supabase: SupabaseClient, companyId: string, msg: Msg) {
+  return send(supabase, "company_push_targets", companyId, msg);
+}
+
+async function send(supabase: SupabaseClient, fn: string, appId: number | string, msg: Msg) {
   const { NEXT_PUBLIC_VAPID_PUBLIC_KEY: pub, VAPID_PRIVATE_KEY: priv, VAPID_SUBJECT: sub } = process.env;
   if (!pub || !priv) return;
   webpush.setVapidDetails(sub || "mailto:admin@example.com", pub, priv);
-  const { data: subs } = await supabase.rpc(fn, fn === "push_targets" ? { app_id: appId } : fn === "new_job_push_targets" ? { jid: appId } : { app: appId });
+  const { data: subs } = await supabase.rpc(fn, fn === "push_targets" ? { app_id: appId } : fn === "new_job_push_targets" ? { jid: appId } : fn === "company_push_targets" ? { cid: appId } : { app: appId });
   await Promise.all((subs ?? []).map((s: any) =>
     webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg))
       .catch((e) => console.error("push failed", e.statusCode))));

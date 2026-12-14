@@ -2,6 +2,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/supabase/server";
 import ConfirmButton from "./ConfirmButton";
+import { sendEmail } from "@/lib/email";
+import { pushToCompany } from "@/lib/push";
+import { esc } from "@/lib/util";
+import { SITE } from "@/lib/constants";
 import { CHANNELS, fetchChannel } from "@/lib/telegram";
 
 async function importExternal() {
@@ -31,7 +35,20 @@ async function hideExternal(id: number, v: boolean) {
 async function verify(id: string, v: boolean) {
   "use server";
   const { supabase } = await getUser();
-  await supabase.rpc("admin_set_verified", { cid: id, v });
+  const { error } = await supabase.rpc("admin_set_verified", { cid: id, v });
+  if (!error && v) {
+    // تبليغ الشركة: إيميل + إشعار هاتف (الإشعار داخل الموقع يسويه الـtrigger)
+    const { data: c } = await supabase.from("companies").select("name, contact_email, profiles(email)").eq("id", id).single();
+    const co: any = c;
+    const to = co?.contact_email || co?.profiles?.email;
+    if (to) await sendEmail(to, "🎉 مبروك! تم توثيق حسابكم في منصة وظائف الهندسة الطبية",
+      `<p>هلا بيكم فريق <b>${esc(co.name)}</b> 👋</p>
+       <p>يسعدنا نبلّغكم إنه <b>تم توثيق حسابكم</b> في منصة وظائف الهندسة الطبية.</p>
+       <p>هسه تگدرون تنشرون وظايفكم ببلاش وبدون حدود، وتوصلكم السيڤيات مرتبة، والمهندسين يوصلهم إشعار أول ما تنزل وظيفتكم.</p>
+       <p><a href="${SITE}/company" style="display:inline-block;background:#f97316;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:bold">انشروا أول وظيفة</a></p>
+       <p>إذا تحتاجون أي مساعدة، ردّوا على هذا الإيميل.<br>م. حسن فراس — منصة وظائف الهندسة الطبية</p>`);
+    await pushToCompany(supabase, id, { title: "🎉 مبروك! تم توثيق حسابكم", body: "تگدرون هسه تنشرون وظايفكم ببلاش على المنصة", url: "/company" });
+  }
   revalidatePath("/admin");
 }
 async function delUser(id: string) {
