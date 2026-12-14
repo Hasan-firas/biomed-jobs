@@ -1,4 +1,5 @@
 import Link from "next/link";
+import JobTabs from "./JobTabs";
 import { createClient } from "@/lib/supabase/server";
 import { COUNTRIES } from "@/lib/constants";
 
@@ -17,6 +18,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   return (
     <>
       {msg && <div className="msg">{msg}</div>}
+      <JobTabs on="site" />
       <section className="hero" data-enter>
         <div className="hero-copy">
           <h1>وظائف <span>الهندسة الطبية</span> في الوطن العربي</h1>
@@ -28,7 +30,6 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           </form>
         </div>
       </section>
-      <nav className="tabs" aria-label="نوع الوظائف"><Link href="/" className="on">وظائف المنصة</Link><Link href="/external">وظائف من القنوات</Link></nav>
       <div className="results">
         <h2>{term || country ? "نتائج البحث" : "أحدث الوظائف"}</h2>
         <span className="muted">{jobs?.length ?? 0} وظيفة</span>

@@ -1,5 +1,5 @@
 import { waLink } from "@/lib/util";
-import Link from "next/link";
+import JobTabs from "../JobTabs";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "وظائف من القنوات | وظائف الهندسة الطبية" };
@@ -14,6 +14,7 @@ export default async function External({ searchParams }: { searchParams: Promise
   const { data: jobs } = await query;
   return (
     <>
+      <JobTabs on="external" />
       <section className="hero" style={{ paddingBottom: 14 }}>
         <h1>وظائف <span>من القنوات</span></h1>
         <p>أحدث إعلانات الهندسة الطبية المنشورة بقنوات التليگرام، مجمّعة بمكان واحد. التقديم يكون مباشرة على إيميل أو رقم الشركة.</p>
@@ -21,7 +22,6 @@ export default async function External({ searchParams }: { searchParams: Promise
           <input name="q" aria-label="بحث" placeholder="ابحث… مثلاً: بغداد، صيانة، مندوب" defaultValue={q} />
           <button>بحث</button>
         </form>
-        <div className="tabs" style={{ justifyContent: "center" }}><Link href="/">وظائف المنصة</Link><Link href="/external" className="on">وظائف من القنوات</Link></div>
       </section>
       <div className="grid">
         {jobs?.length ? jobs.map((j: any) => (
@@ -38,7 +38,7 @@ export default async function External({ searchParams }: { searchParams: Promise
               <a href={j.source_url} target="_blank" rel="noopener noreferrer">المصدر</a>
             </div>
           </article>
-        )) : <div className="card muted">لا توجد إعلانات حالياً.</div>}
+        )) : <div className="card empty"><b>لا توجد إعلانات حالياً</b><span className="muted">{term ? "جرّب كلمة ثانية." : "الإعلانات الجديدة من القنوات تظهر هنا أول بأول."}</span></div>}
       </div>
       <p className="muted" style={{ textAlign: "center", marginTop: 20 }}>هاي الإعلانات منقولة من قنوات عامة، والمنصة مو مسؤولة عن محتواها. تأكد من الشركة قبل ما ترسل بياناتك، ولا تدفع أي مبلغ للتوظيف.</p>
     </>

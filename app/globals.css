@@ -144,3 +144,4 @@ button.danger:hover{background:#ef4444;color:#fff}
   header a { padding: 6px 8px; font-size: 13.5px; white-space: nowrap; }
   header .bell { width: 40px; height: 40px; }
 }
+.jobtabs { justify-content: center; margin: 18px 0 0; }
