@@ -15,9 +15,9 @@ create index if not exists external_jobs_posted on public.external_jobs (posted_
 
 alter table public.external_jobs enable row level security;
 drop policy if exists "external read" on public.external_jobs;
-create policy "external read" on public.external_jobs for select using (not hidden or is_admin());
+create policy "external read" on public.external_jobs for select using (not hidden or public.is_admin());
 drop policy if exists "external admin" on public.external_jobs;
-create policy "external admin" on public.external_jobs for all using (is_admin()) with check (is_admin());
+create policy "external admin" on public.external_jobs for all using (public.is_admin()) with check (public.is_admin());
 
 grant select on public.external_jobs to anon, authenticated;
 grant insert, update, delete on public.external_jobs to authenticated;

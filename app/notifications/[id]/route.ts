@@ -8,6 +8,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const supabase = await createClient();
   const { data: n } = await supabase.from("notifications").update({ read: true }).eq("id", id).select("link").single();
   revalidatePath("/", "layout");
-  const link = n?.link && n.link.startsWith("/") ? n.link : "/notifications";
+  const link = n?.link && n.link.startsWith("/") && !n.link.startsWith("//") && !n.link.startsWith("/\\") ? n.link : "/notifications";
   return NextResponse.redirect(new URL(link, req.url));
 }

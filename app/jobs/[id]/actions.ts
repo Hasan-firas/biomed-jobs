@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email";
+import { esc } from "@/lib/util";
 
 const MAX = 5 * 1024 * 1024;
 
@@ -31,8 +32,8 @@ export async function apply(jobId: number, fd: FormData) {
   if (co && co.receive_mode !== "site") {
     const { data: signed } = await supabase.storage.from("cvs").createSignedUrl(path, 60 * 60 * 24 * 7);
     await sendEmail(co.contact_email, `متقدم جديد: ${job!.title}`,
-      `<p>تقدّم <b>${profile.full_name}</b> (${profile.experience_years} سنوات خبرة، ${profile.degree ?? "-"}) على وظيفة <b>${job!.title}</b>.</p>
-       <p><a href="${signed?.signedUrl}">تحميل السيرة الذاتية (PDF)</a> — الرابط صالح 7 أيام.</p>`);
+      `<p>تقدّم <b>${esc(profile.full_name)}</b> (${esc(profile.experience_years)} سنوات خبرة، ${esc(profile.degree ?? "-")}) على وظيفة <b>${esc(job!.title)}</b>.</p>
+       <p><a href="${esc(signed?.signedUrl)}">تحميل السيرة الذاتية (PDF)</a> — الرابط صالح 7 أيام.</p>`);
   }
   redirect("/me?msg=" + encodeURIComponent("تم إرسال طلبك بنجاح"));
 }

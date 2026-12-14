@@ -1,3 +1,4 @@
+import { waLink } from "@/lib/util";
 import Link from "next/link";
 import { Fragment } from "react";
 import { redirect } from "next/navigation";
@@ -36,7 +37,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ msg
               <Link href={`/chat/${a.id}`} className="btn">محادثة الشركة</Link>
               {a.jobs.companies?.contact_email && <a href={`mailto:${a.jobs.companies.contact_email}`} dir="ltr">✉️ {a.jobs.companies.contact_email}</a>}
               {a.jobs.companies?.phone && <a href={`tel:${a.jobs.companies.phone}`} dir="ltr">📱 {a.jobs.companies.phone}</a>}
-              {a.jobs.companies?.phone && <a href={`https://wa.me/${a.jobs.companies.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">واتساب</a>}
+              {a.jobs.companies?.phone && <a href={waLink(a.jobs.companies.phone)} target="_blank" rel="noopener noreferrer">واتساب</a>}
             </div>
           </div></td></tr>}</Fragment>))}</tbody></table>
           : <p className="muted">ما قدّمت على أي وظيفة بعد. <Link href="/">تصفّح الوظائف</Link></p>}

@@ -1,9 +1,9 @@
+import { waLink } from "@/lib/util";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "وظائف من القنوات | وظائف الهندسة الطبية" };
 
-const wa = (p: string) => `https://wa.me/964${p.slice(1)}`;
 
 export default async function External({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;
@@ -34,7 +34,7 @@ export default async function External({ searchParams }: { searchParams: Promise
             </details>
             <div className="contact" style={{ marginTop: 12 }}>
               {j.emails.map((e: string) => <a key={e} href={`mailto:${e}`} dir="ltr">{e}</a>)}
-              {j.phones.map((p: string) => <a key={p} href={wa(p)} target="_blank" rel="noopener noreferrer" dir="ltr">واتساب {p}</a>)}
+              {j.phones.map((p: string) => <a key={p} href={waLink(p)} target="_blank" rel="noopener noreferrer" dir="ltr">واتساب {p}</a>)}
               <a href={j.source_url} target="_blank" rel="noopener noreferrer">المصدر</a>
             </div>
           </article>

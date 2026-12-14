@@ -17,7 +17,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   return (
     <>
       {msg && <div className="msg">{msg}</div>}
-      <section className="hero hero-split" data-enter>
+      <section className="hero" data-enter>
         <div className="hero-copy">
           <h1>وظائف <span>الهندسة الطبية</span> في الوطن العربي</h1>
           <p>منصة متخصصة تجمع المهندسين الطبيين بالمستشفيات والشركات. النشر مجاني للشركات.</p>
@@ -27,10 +27,6 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             <button>ابحث عن وظيفة</button>
           </form>
         </div>
-        <figure className="hero-photo">
-          {/* صورة مؤقتة (ويكيميديا: GeorgeWilliams21، CC BY-SA 4.0) — استبدلها بصورة خاصة بالمنصة */}
-          <img src="/assets/img/mri-1280.jpg" srcSet="/assets/img/mri-640.jpg 640w, /assets/img/mri-1280.jpg 1280w" sizes="(max-width: 860px) 100vw, 48vw" width={1280} height={854} alt="مهندس طبي بجانب جهاز رنين مغناطيسي" fetchPriority="high" />
-        </figure>
       </section>
       <nav className="tabs" aria-label="نوع الوظائف"><Link href="/" className="on">وظائف المنصة</Link><Link href="/external">وظائف من القنوات</Link></nav>
       <div className="results">
