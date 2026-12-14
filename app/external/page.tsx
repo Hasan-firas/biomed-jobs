@@ -11,7 +11,8 @@ export default async function External({ searchParams }: { searchParams: Promise
   let query = supabase.from("external_jobs").select("*").eq("hidden", false).order("posted_at", { ascending: false }).limit(60);
   const term = q?.replace(/[%,()]/g, "").trim();
   if (term) query = query.or(`title.ilike.%${term}%,body.ilike.%${term}%`);
-  const { data: jobs } = await query;
+  const { data: jobs, error } = await query;
+  if (error) console.error("external_jobs", error);
   return (
     <>
       <JobTabs on="external" />
@@ -38,7 +39,7 @@ export default async function External({ searchParams }: { searchParams: Promise
               <a href={j.source_url} target="_blank" rel="noopener noreferrer">المصدر</a>
             </div>
           </article>
-        )) : <div className="card empty"><b>لا توجد إعلانات حالياً</b><span className="muted">{term ? "جرّب كلمة ثانية." : "الإعلانات الجديدة من القنوات تظهر هنا أول بأول."}</span></div>}
+        )) : <div className="card empty">{error && <div className="msg err" style={{ marginBottom: 12 }}>{error.code === "42P01" || /does not exist|schema cache/i.test(error.message) ? "قسم الوظائف من القنوات بعده ما مفعّل (جدول external_jobs غير موجود)." : "تعذّر تحميل الإعلانات حالياً."}</div>}<b>لا توجد إعلانات حالياً</b><span className="muted">{term ? "جرّب كلمة ثانية." : "الإعلانات الجديدة من القنوات تظهر هنا أول بأول."}</span></div>}
       </div>
       <p className="muted" style={{ textAlign: "center", marginTop: 20 }}>هاي الإعلانات منقولة من قنوات عامة، والمنصة مو مسؤولة عن محتواها. تأكد من الشركة قبل ما ترسل بياناتك، ولا تدفع أي مبلغ للتوظيف.</p>
     </>
