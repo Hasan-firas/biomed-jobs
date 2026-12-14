@@ -6,7 +6,7 @@ import { sendEmail } from "@/lib/email";
 import { pushToCompany } from "@/lib/push";
 import { esc } from "@/lib/util";
 import { SITE } from "@/lib/constants";
-import { CHANNELS, fetchChannel } from "@/lib/telegram";
+import { CHANNELS, fetchChannel, titleOf, emailsOf, phonesOf } from "@/lib/telegram";
 
 async function importExternal() {
   "use server";
@@ -25,6 +25,31 @@ async function importExternal() {
   revalidatePath("/external");
   redirect(`/admin?msg=${encodeURIComponent(msg)}`);
 }
+const SOURCES = ["واتساب", "فيسبوك", "لينكدإن", "إنستغرام", "تليگرام", "موقع توظيف", "أخرى"];
+
+async function addManual(fd: FormData) {
+  "use server";
+  const { supabase, profile } = await getUser();
+  if (profile?.role !== "admin") return;
+  const body = String(fd.get("body") || "").trim().slice(0, 8000);
+  const source = SOURCES.includes(String(fd.get("source"))) ? String(fd.get("source")) : "أخرى";
+  const link = String(fd.get("link") || "").trim();
+  const title = String(fd.get("title") || "").trim().slice(0, 200) || titleOf(body);
+  const emails = emailsOf(body), phones = phonesOf(body);
+  let msg: string;
+  if (body.length < 20) msg = "الصق نص الإعلان كامل";
+  else if (!emails.length && !phones.length && !/^https?:\/\//.test(link)) msg = "الإعلان ما بي إيميل ولا رقم ولا رابط للتقديم — ضيف وحدة منهن";
+  else {
+    const { error } = await supabase.from("external_jobs").insert({
+      source, title, body, emails, phones, posted_at: new Date().toISOString(),
+      source_url: /^https?:\/\//.test(link) ? link : `manual:${crypto.randomUUID()}`,
+    });
+    msg = error ? (error.code === "23505" ? "هذا الإعلان مضاف من قبل" : `تعذّرت الإضافة: ${error.message}`) : "تمت إضافة الإعلان ✓";
+  }
+  revalidatePath("/external");
+  redirect(`/admin?msg=${encodeURIComponent(msg)}#manual`);
+}
+
 async function hideExternal(id: number, v: boolean) {
   "use server";
   const { supabase } = await getUser();
@@ -71,7 +96,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const [{ data: cos }, { data: jobs }, { data: ext }] = await Promise.all([
     supabase.from("companies").select("*").order("verified").order("created_at", { ascending: false }),
     supabase.from("jobs").select("id, title, country, companies(name)").order("created_at", { ascending: false }).limit(50),
-    supabase.from("external_jobs").select("id, title, source, posted_at, hidden").order("posted_at", { ascending: false }).limit(40),
+    supabase.from("external_jobs").select("id, title, source, source_url, posted_at, hidden").order("posted_at", { ascending: false }).limit(40),
   ]);
   return (
     <>
@@ -80,8 +105,21 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <div className="card"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <div><h2 style={{ margin: 0 }}>وظائف من القنوات</h2><div className="muted">يسحب أحدث الإعلانات من {CHANNELS.map(c => "@" + c).join("، ")} ويضيف الجديد بس.</div></div>
         <form action={importExternal}><button>سحب أحدث الوظائف</button></form></div>
+        <p className="muted" style={{ marginTop: 8 }}>السحب يصير تلقائياً كل يوم، والزر للسحب الفوري.</p>
+        <details id="manual" style={{ margin: "14px 0" }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700 }}>+ إضافة إعلان يدوي (من واتساب، فيسبوك، …)</summary>
+          <form action={addManual} className="stack" style={{ marginTop: 12 }}>
+            <label>نص الإعلان (الصقه كامل)<textarea name="body" required placeholder="الصق الإعلان هنا… الإيميل والرقم ينسحبون تلقائياً" /></label>
+            <div className="row">
+              <label>المصدر<select name="source">{SOURCES.map(s => <option key={s}>{s}</option>)}</select></label>
+              <label>العنوان (اختياري)<input name="title" placeholder="يطلع تلقائياً من النص" /></label>
+              <label>رابط المنشور (اختياري)<input name="link" dir="ltr" placeholder="https://…" /></label>
+            </div>
+            <button>إضافة الإعلان</button>
+          </form>
+        </details>
         <table><tbody>{ext?.map((j: any) => (
-          <tr key={j.id}><td>{j.title}<div className="muted">{new Date(j.posted_at).toLocaleDateString("ar")} · @{j.source}{j.hidden ? " · مخفية" : ""}</div></td>
+          <tr key={j.id}><td>{j.title}<div className="muted">{new Date(j.posted_at).toLocaleDateString("ar")} · {j.source_url.startsWith("https://t.me/") ? "@" + j.source : j.source}{j.hidden ? " · مخفية" : ""}</div></td>
             <td><form action={hideExternal.bind(null, j.id, !j.hidden)}><button className="sec">{j.hidden ? "إظهار" : "إخفاء"}</button></form></td></tr>))}</tbody></table></div>
       <div className="card"><h2>الشركات</h2><table><tbody>{cos?.map((c: any) => (
         <tr key={c.id}><td><b>{c.name}</b><div className="muted" dir="ltr" style={{ textAlign: "right" }}>{c.contact_email} {c.website}</div><div className="muted">{c.country}</div></td>

@@ -8,7 +8,7 @@ const decode = (s: string) => s
   .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ")
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 
-function phonesOf(t: string) {
+export function phonesOf(t: string) {
   const out = new Set<string>();
   for (const m of t.matchAll(/(?:\+?964|0)\s?7[\d\s-]{8,12}/g)) {
     let d = m[0].replace(/\D/g, "");
@@ -18,7 +18,7 @@ function phonesOf(t: string) {
   return [...out];
 }
 
-function titleOf(t: string) {
+export function titleOf(t: string) {
   const lines = t.split("\n").map(l => l.replace(/^[\s📢🔴🚨✅🔹📌⭐️#*_-]+/u, "").trim()).filter(l => l.length > 3);
   const generic = /^(إعلان|اعلان)\s*(توظيف|وظيفة|وظيفي)|^we.?re\s+hiring|^we\s+are\s+hiring|^job\s+(vacancy|opportunity|announcement)|^فرصة\s+عمل|^مطلوب\s*$/i;
   const i = lines.findIndex(x => /مطلوب|وظيف|تعلن|حاجة|hiring|vacanc|position|job|مهندس|مندوب/i.test(x));
@@ -26,6 +26,8 @@ function titleOf(t: string) {
   if (generic.test(l) && l.length < 40 && lines[(i < 0 ? 0 : i) + 1]) l = lines[(i < 0 ? 0 : i) + 1];
   return l.length > 110 ? l.slice(0, 107) + "…" : l;
 }
+
+export const emailsOf = (t: string) => [...new Set((t.match(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g) ?? []).map(e => e.toLowerCase()))];
 
 export async function fetchChannel(ch: string, pages = 3): Promise<ExtJob[]> {
   const out: ExtJob[] = [];
@@ -41,7 +43,7 @@ export async function fetchChannel(ch: string, pages = 3): Promise<ExtJob[]> {
       if (!id || !txt || !date) continue;
       min = Math.min(min, +id);
       const body = decode(txt);
-      const emails = [...new Set((body.match(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g) ?? []).map(e => e.toLowerCase()))];
+      const emails = emailsOf(body);
       const phones = phonesOf(body);
       if (!emails.length && !phones.length) continue; // فقط الإعلانات اللي بيها طريقة تقديم
       out.push({ source: ch, source_url: `https://t.me/${ch}/${id}`, title: titleOf(body), body, emails, phones, posted_at: date });
